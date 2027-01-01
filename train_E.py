@@ -49,8 +49,9 @@ def main():
     collate_fn = collate_pool
     train_loader, val_loader, test_loader = get_train_val_test_loader(dataset,collate_fn,batch_size,
                                                           train_idx,val_idx,test_idx,num_workers,pin_memory)
-    sample_target = sampling(root_dir+'id_prop_bandgap.csv')
-    normalizer = Normalizer(sample_target)
+    # Normalization statistics come from the training split only.
+    train_target = torch.Tensor([float(dataset.id_prop_data[i][1]) for i in train_loader.dataset.indices])
+    normalizer = Normalizer(train_target)
     with open(model_folder + 'best_bandgap/normalizer-bandgap.pkl', 'wb') as f:
         pickle.dump(normalizer, f)
     structures, _, _ = dataset[0]
